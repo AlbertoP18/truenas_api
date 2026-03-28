@@ -6,86 +6,86 @@ Los **4 servicios** están verificados y funcionales ✅
 
 | Servicio | Endpoint | Resultado |
 | :--- | :--- | :--- |
-| **FTP** | `POST /upload/ftp` | ✅ [prueba.txt](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/archivos/prueba.txt) subido |
-| **SMB** | `POST /upload/smb` | ✅ [prueba.txt](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/archivos/prueba.txt) subido |
-| **S3** | `POST /upload/s3` | ✅ [prueba.txt](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/archivos/prueba.txt) subido |
-| **NFS** | `POST /upload/nfs` | ✅ [prueba.txt](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/archivos/prueba.txt) subido y confirmado en `/mnt/nfs_compartido` |
+| **FTP** | `POST /upload/ftp` | ✅ [prueba.txt](./archivos/prueba.txt) subido |
+| **SMB** | `POST /upload/smb` | ✅ [prueba.txt](./archivos/prueba.txt) subido |
+| **S3** | `POST /upload/s3` | ✅ [prueba.txt](./archivos/prueba.txt) subido |
+| **NFS** | `POST /upload/nfs` | ✅ [prueba.txt](./archivos/prueba.txt) subido y confirmado en `/home/alberto/prueba_nfs` |
 
 ---
 
 ## Cómo Funciona Cada Servicio
 
-### 1. FTP — [ftp_service.py](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/service/ftp_service.py)
+### 1. FTP — [ftp_service.py](./service/ftp_service.py)
 
 **¿Cómo se conecta?** Conexión FTP directa al servidor TrueNAS.
 
-| Variable [.env](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/.env) | Descripción | Ejemplo |
+| Variable [.env](./.env) | Descripción | Ejemplo |
 | :--- | :--- | :--- |
-| `HOST` | IP del servidor TrueNAS | `192.168.0.114` |
-| `FTP_USER` | Usuario FTP | `ftp_user` |
-| `FTP_PASS` | Contraseña FTP | `123456` |
+| `HOST` | IP del servidor TrueNAS | `192.168.56.102` |
+| `FTP_USER` | Usuario FTP | `user_ftp` |
+| `FTP_PASS` | Contraseña FTP | `admin` |
 
 **¿Dónde se guardan los archivos?**
-En la carpeta raíz del usuario FTP configurado en TrueNAS (normalmente `/mnt/storage/ftp_data` o similar).
+En la carpeta raíz del usuario FTP configurado en TrueNAS.
 
 **Formato del archivo:** Se sube tal cual, con su nombre original. No se aplica ningún formato especial.
 
 ---
 
-### 2. SMB — [smb_service.py](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/service/smb_service.py)
+### 2. SMB — [smb_service.py](./service/smb_service.py)
 
 **¿Cómo se conecta?** Protocolo SMB (Windows Share) usando la librería `smbclient`.
 
-| Variable [.env](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/.env) | Descripción | Ejemplo |
+| Variable [.env](./.env) | Descripción | Ejemplo |
 | :--- | :--- | :--- |
-| `HOST` | IP del servidor TrueNAS | `192.168.0.114` |
-| `user_user` | Usuario SMB | `test_user` |
-| `user_pass` | Contraseña SMB | `123456` |
-| `SMB_SHARE` | Nombre de la carpeta compartida | `smb_data` |
+| `HOST` | IP del servidor TrueNAS | `192.168.56.102` |
+| `user_user` | Usuario SMB | `user_general` |
+| `user_pass` | Contraseña SMB | `admin` |
+| `SMB_SHARE` | Nombre de la carpeta compartida | `smb_parcial` |
 
 **¿Dónde se guardan los archivos?**
-En la ruta de red `\\192.168.0.114\smb_data\nombre_archivo.txt`. Puedes acceder desde Windows escribiendo esa ruta en el explorador de archivos.
+En la ruta de red `\\192.168.56.102\smb_parcial\nombre_archivo.txt`. Puedes acceder desde Windows escribiendo esa ruta en el explorador de archivos.
 
 **Formato del archivo:** Se sube tal cual, con su nombre original.
 
 ---
 
-### 3. S3 (MinIO) — [s3_service.py](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/service/s3_service.py)
+### 3. S3 (MinIO) — [s3_service.py](./service/s3_service.py)
 
 **¿Cómo se conecta?** API S3 compatible (MinIO) usando `boto3`.
 
-| Variable [.env](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/.env) | Descripción | Ejemplo |
+| Variable [.env](./.env) | Descripción | Ejemplo |
 | :--- | :--- | :--- |
-| `HOST` | IP del servidor TrueNAS | `192.168.0.114` |
-| `s3_user` | Access Key de MinIO | `minuser` |
-| `s3_pass` | Secret Key de MinIO | `minuser123` |
-| `port_api` | Puerto de la API S3 | `19000` |
-| `S3_BUCKET` | Nombre del bucket | `data-storage` |
+| `HOST` | IP del servidor TrueNAS | `192.168.56.102` |
+| `s3_user` | Access Key de MinIO | `parcial_s3` |
+| `s3_pass` | Secret Key de MinIO | `parcials3` |
+| `port_api` | Puerto de la API S3 | `9000` |
+| `S3_BUCKET` | Nombre del bucket | `data` |
 
 **¿Dónde se guardan los archivos?**
-Dentro del bucket `data-storage` en MinIO. Puedes verlos en `http://192.168.0.114:19000` (consola web de MinIO).
+Dentro del bucket `data` en MinIO. Puedes verlos en `http://192.168.56.102:9000` (consola web de MinIO).
 
 **Formato del archivo:** Se sube como un "objeto" S3. El nombre del archivo se convierte en la "key" del objeto dentro del bucket.
 
 ---
 
-### 4. NFS — [nfs_service.py](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/service/nfs_service.py)
+### 4. NFS — [nfs_service.py](./service/nfs_service.py)
 
 **¿Cómo se conecta?** Escribe directamente en la carpeta NFS ya montada en el sistema, accesible desde Windows vía WSL.
 
-| Variable [.env](file:///c:/Users/ssteb/Documents/proyects/trueNAS_api/.env) | Descripción | Ejemplo |
+| Variable [.env](./.env) | Descripción | Ejemplo |
 | :--- | :--- | :--- |
-| `NFS_MOUNT_PATH` | Ruta local de la carpeta NFS montada | `\\wsl.localhost\Ubuntu\mnt\nfs_compartido` |
+| `NFS_MOUNT_PATH` | Ruta local de la carpeta NFS montada | `\\wsl.localhost\Ubuntu\home\alberto\prueba_nfs` |
 
 **¿Dónde se guardan los archivos?**
-En `\\wsl.localhost\Ubuntu\mnt\nfs_compartido\nombre_archivo.txt`, que corresponde a `/mnt/nfs_compartido` dentro de Ubuntu WSL, que a su vez es el NFS export `/mnt/storage/nfs_data` del servidor TrueNAS.
+En `\\wsl.localhost\Ubuntu\home\alberto\prueba_nfs\nombre_archivo.txt`, que corresponde a `/home/alberto/prueba_nfs` dentro de Ubuntu WSL, que a su vez es el NFS export del servidor TrueNAS.
 
 **Formato del archivo:** Se sube tal cual, con su nombre original.
 
 > [!IMPORTANT]
 > Para que NFS funcione, el share debe estar montado previamente en Ubuntu WSL:
 > ```bash
-> sudo mount -t nfs -o vers=3 192.168.0.114:/mnt/storage/nfs_data /mnt/nfs_compartido
+> sudo mount -t nfs -o vers=3 192.168.56.102:/mnt/storage/nfs_parcial /home/alberto/prueba_nfs
 > ```
 
 ---
